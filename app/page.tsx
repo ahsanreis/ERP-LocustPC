@@ -1,65 +1,77 @@
-import Image from "next/image";
+import Link from "next/link";
+import { HeroVideo } from "@/components/hero-video";
+import { LocationCard } from "@/components/location-card";
+import { LocationMap } from "@/components/location-map";
+import { ProductCarousel } from "@/components/product-carousel";
+import { getLocations, getProducts } from "@/lib/api";
 
-export default function Home() {
+const reasons = [
+  {
+    title: "Compatibility first",
+    text: "Every recommendation starts with socket, clearance, wattage, and workload fit.",
+  },
+  {
+    title: "Bench-tested confidence",
+    text: "Critical parts are checked for practical stability before they reach your counter.",
+  },
+  {
+    title: "Fast pickup workflow",
+    text: "Popular components are grouped for quick upgrades, repairs, and office refreshes.",
+  },
+];
+
+export default async function Home() {
+  const [products, locations] = await Promise.all([getProducts(), getLocations()]);
+  const featuredLocation = locations[0];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      <HeroVideo />
+
+      <section className="section section-why" aria-labelledby="why-title">
+        <div className="section-heading">
+          <p className="eyebrow">Why Us</p>
+          <h2 id="why-title">Hardware decisions with fewer expensive surprises.</h2>
+          <p>
+            Locust Store is built for buyers who want practical recommendations,
+            reliable parts, and clear next steps after the sale.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="why-grid">
+          {reasons.map((reason, index) => (
+            <article key={reason.title} className="why-card">
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              <h3>{reason.title}</h3>
+              <p>{reason.text}</p>
+            </article>
+          ))}
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="section section-products" aria-labelledby="featured-products-title">
+        <div className="section-heading section-heading-row">
+          <div>
+            <p className="eyebrow">Our Products</p>
+            <h2 id="featured-products-title">Core parts for serious everyday builds.</h2>
+          </div>
+          <Link className="text-link" href="/our-products">
+            View catalog
+          </Link>
+        </div>
+        <ProductCarousel products={products} />
+      </section>
+
+      <section className="section section-location" aria-labelledby="location-title">
+        <div className="section-heading">
+          <p className="eyebrow">Our Location</p>
+          <h2 id="location-title">Visit the desk, inspect the part, leave ready.</h2>
+        </div>
+        <div className="location-layout">
+          <LocationCard location={featuredLocation} />
+          <LocationMap location={featuredLocation} />
+        </div>
+      </section>
+    </>
   );
 }
